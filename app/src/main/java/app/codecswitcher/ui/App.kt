@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -21,6 +22,7 @@ import app.codecswitcher.MonitorState
 import app.codecswitcher.Profile
 import app.codecswitcher.Settings
 import app.codecswitcher.TestState
+import app.codecswitcher.canReadLink
 import app.codecswitcher.needsService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,6 +65,7 @@ fun CodecSwitcherApp(
         var viewingHistory by rememberSaveable { mutableStateOf<String?>(null) }
 
         val homeScroll = rememberLazyListState()
+        val editors = rememberSaveableStateHolder()
 
         val shouldRun = context.needsService(settings) && state.connected.isNotEmpty()
         LaunchedEffect(shouldRun) { if (shouldRun) actions.startService() }
@@ -111,14 +114,22 @@ fun CodecSwitcherApp(
                 onHistory = { viewingHistory = it },
             )
         } else {
-            BackHandler { editing = null }
-            EditorScreen(
-                device = device,
-                saved = settings.profiles[device.address],
-                knownCapabilities = settings.capabilities[device.address].orEmpty(),
-                actions = actions,
-                onClose = { editing = null },
-            )
+            val close = {
+                editing = null
+                editors.removeState(device.address)
+            }
+            BackHandler(onBack = close)
+            // Keeps unsaved edits while the drop history is open on top.
+            editors.SaveableStateProvider(device.address) {
+                EditorScreen(
+                    device = device,
+                    saved = settings.profiles[device.address],
+                    knownCapabilities = settings.capabilities[device.address].orEmpty(),
+                    actions = actions,
+                    onHistory = if (context.canReadLink()) ({ viewingHistory = device.address }) else null,
+                    onClose = close,
+                )
+            }
         }
     }
 }

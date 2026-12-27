@@ -182,7 +182,9 @@ class CodecMonitor(private val context: Context, private val store: ProfileStore
         val active = api?.activeDevice()
         val links = linkedAddresses()
         val bonded = adapter?.bondedDevices.orEmpty().filter {
-            it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
+            // Earbuds can also have a separate LE-only pairing, which has no A2DP codec to manage.
+            it.type != BluetoothDevice.DEVICE_TYPE_LE &&
+                it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
         }
         return (connected + bonded).distinctBy { it.address }.map { device ->
             val isConnected = device in connected
