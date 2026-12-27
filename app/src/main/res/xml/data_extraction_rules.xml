@@ -1,0 +1,5 @@
+<!-- Profiles are keyed by Bluetooth address and depend on per-phone links, so they stay on the phone. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="root" /><exclude domain="file" /></cloud-backup>
+    <device-transfer><exclude domain="root" /><exclude domain="file" /></device-transfer>
+</data-extraction-rules>
