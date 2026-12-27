@@ -90,18 +90,19 @@ class StabilityTest(private val context: Context, private val monitor: CodecMoni
     /** Null if the device went away or nothing played for too long. */
     private suspend fun measure(address: String, totalMs: Long): List<LinkSample>? {
         val samples = mutableListOf<LinkSample>()
-        var previous = withContext(Dispatchers.IO) { link.read() }
+        var previous = withContext(Dispatchers.IO) { link.readAndRecord() }
         var measuredMs = 0L
         var idleMs = 0L
         while (measuredMs < totalMs) {
             delay(LinkMonitor.INTERVAL_MS)
             if (current(address) == null) return null
-            val now = withContext(Dispatchers.IO) { link.read() }
+            val now = withContext(Dispatchers.IO) { link.readAndRecord() }
             val sample = if (previous != null && now != null) sampleBetween(previous, now) else null
             previous = now
             val measured = sample?.sentKbps != null
+            // Kept even when the bitrate is unknown, so that no dropout goes uncounted.
+            if (sample != null && sample.streaming) samples += sample
             if (measured) {
-                samples += sample
                 measuredMs += sample.durationMs
                 idleMs = 0
             } else {

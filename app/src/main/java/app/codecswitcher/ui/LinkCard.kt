@@ -33,7 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.codecswitcher.LinkHealth
-import app.codecswitcher.LinkMonitor
+import app.codecswitcher.LinkHistory
 import app.codecswitcher.LinkSample
 import app.codecswitcher.LinkState
 import app.codecswitcher.healthOf
@@ -163,7 +163,7 @@ private fun SentChart(samples: List<LinkSample>) {
                 contentDescription = "Sent bitrate over the last two minutes, with $dropMoments dropouts marked"
             },
         ) {
-            fun x(timeMs: Long) = size.width * (1f - (now - timeMs).toFloat() / LinkMonitor.HISTORY_MS)
+            fun x(timeMs: Long) = size.width * (1f - (now - timeMs).toFloat() / LinkHistory.HISTORY_MS)
             fun y(kbps: Int) = size.height * (1f - kbps / top)
 
             drawLine(grid, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())

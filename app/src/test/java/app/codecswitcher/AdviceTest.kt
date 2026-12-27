@@ -54,6 +54,13 @@ class AdviceTest {
         assertFalse(adviseFrom(walk, rate48)!!.linkTooWeak)
     }
 
+    @Test fun `dropouts count even when the bitrate of that interval is unknown`() {
+        val advice = adviseFrom(clean(60) + List(4) { sample(2_000, null, 1) }, rate48)!!
+        assertEquals(4, advice.dropouts)
+        assertEquals(Verdict.DROPS, advice.levels.first().verdict)
+        assertEquals(LdacQuality.STANDARD, advice.quality)
+    }
+
     @Test fun `nothing measured gives no advice`() {
         assertNull(adviseFrom(emptyList(), rate48))
         assertNull(adviseFrom(listOf(sample(2_000, null, 0)), rate48))

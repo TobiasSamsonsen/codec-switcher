@@ -105,6 +105,29 @@ fun sampleBetween(before: LinkCounters, now: LinkCounters): LinkSample {
     )
 }
 
+/** The last two minutes of samples, kept while moving between screens. Shared by the home screen and the test. */
+class LinkHistory {
+    private var previous: LinkCounters? = null
+    private var samples = emptyList<LinkSample>()
+
+    /** Null until there are two readings close enough together to compare. */
+    @Synchronized
+    fun add(counters: LinkCounters): List<LinkSample>? {
+        val before = previous
+        previous = counters
+        samples = samples.filter { counters.timeMs - it.timeMs <= HISTORY_MS }
+        // After a longer break there is no telling when in it a dropout happened.
+        if (before == null || counters.timeMs - before.timeMs > MAX_GAP_MS) return null
+        samples = samples + sampleBetween(before, counters)
+        return samples
+    }
+
+    companion object {
+        const val HISTORY_MS = 120_000L
+        private const val MAX_GAP_MS = 10_000L
+    }
+}
+
 fun healthOf(samples: List<LinkSample>): LinkHealth {
     val last = samples.lastOrNull() ?: return LinkHealth.IDLE
     if (!last.streaming) return LinkHealth.IDLE

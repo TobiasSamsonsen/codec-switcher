@@ -33,13 +33,14 @@ fun adviseFrom(samples: List<LinkSample>, sampleRate: Int): Advice? {
     val totalMs = measured.sumOf { it.durationMs }
     if (totalMs == 0L) return null
     val saturated = measured.filter { it.newDrops > 0 }
-    val dropouts = measured.sumOf { it.newDropouts }
+    // Dropouts count even in intervals whose bitrate could not be worked out.
+    val dropouts = samples.sumOf { it.newDropouts }
 
     val levels = ladder.map { quality ->
         val needed = checkNotNull(LdacQuality.kbps(quality, sampleRate))
         val verdict = if (quality == LdacQuality.HIGH) {
             when {
-                saturated.isEmpty() -> Verdict.STABLE
+                samples.none { it.newDrops > 0 } -> Verdict.STABLE
                 dropouts <= 1 || dropouts * 60_000.0 / totalMs <= EDGE_DROPOUTS_PER_MINUTE -> Verdict.EDGE
                 else -> Verdict.DROPS
             }

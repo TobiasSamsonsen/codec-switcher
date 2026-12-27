@@ -90,4 +90,15 @@ class LinkStatsTest {
         assertEquals(LinkHealth.STRUGGLING, healthOf(listOf(sample(0, drops = 27), sample(30_000))))
         assertEquals(LinkHealth.STABLE, healthOf(listOf(sample(0, drops = 27), sample(70_000))))
     }
+
+    @Test fun `history survives a break without inventing a sample for it`() {
+        fun at(seconds: Long, dropouts: Long) = LinkCounters(seconds * 1_000, seconds * 50, seconds * 187, 0, dropouts * 27, dropouts, 990)
+        val history = LinkHistory()
+        assertNull(history.add(at(0, 0)))
+        assertEquals(1L, history.add(at(2, 1))!!.sumOf { it.newDropouts })
+        assertNull(history.add(at(60, 5)))
+        assertEquals(listOf(1L, 2L), history.add(at(62, 7))!!.map { it.newDropouts })
+        assertNull(history.add(at(180, 7)))
+        assertEquals(listOf(2L, 0L), history.add(at(182, 7))!!.map { it.newDropouts })
+    }
 }

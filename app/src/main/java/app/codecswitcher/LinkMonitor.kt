@@ -25,31 +25,31 @@ sealed interface LinkState {
 /** Reads the system Bluetooth report. Nothing runs unless the returned flow is being collected. */
 class LinkMonitor(private val context: Context) {
     private val audio = context.getSystemService(AudioManager::class.java)
+    private val history = LinkHistory()
 
     val state: Flow<LinkState> = flow {
-        var previous: LinkCounters? = null
-        var samples = emptyList<LinkSample>()
+        var streaming = true
         while (currentCoroutineContext().isActive) {
             if (!context.canReadLink()) {
                 emit(LinkState.NotPermitted)
             } else {
                 val counters = read()
-                val before = previous
-                when {
-                    counters == null -> emit(LinkState.Unsupported)
-                    before == null -> emit(LinkState.Loading)
-                    else -> {
-                        samples = (samples + sampleBetween(before, counters))
-                            .filter { counters.timeMs - it.timeMs <= HISTORY_MS }
-                        emit(LinkState.Ready(samples))
-                    }
-                }
-                previous = counters
+                val samples = counters?.let(history::add)
+                emit(
+                    when {
+                        counters == null -> LinkState.Unsupported
+                        samples == null -> LinkState.Loading
+                        else -> LinkState.Ready(samples)
+                    },
+                )
+                streaming = samples?.last()?.streaming != false
             }
-            val streaming = samples.lastOrNull()?.streaming != false
             delay(if (streaming || audio.isMusicActive) INTERVAL_MS else IDLE_INTERVAL_MS)
         }
     }.flowOn(Dispatchers.IO)
+
+    /** Like [read], but also adds to what the home screen shows. */
+    fun readAndRecord(): LinkCounters? = read()?.also(history::add)
 
     /** Blocking; null if the report could not be read. */
     fun read(): LinkCounters? = try {
@@ -65,7 +65,6 @@ class LinkMonitor(private val context: Context) {
     }
 
     companion object {
-        const val HISTORY_MS = 120_000L
         const val INTERVAL_MS = 2_000L
         private const val IDLE_INTERVAL_MS = 5_000L
     }
