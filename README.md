@@ -3,6 +3,13 @@
 Android 13+ app that applies a saved Bluetooth codec, sample rate, bit depth and LDAC bitrate for
 each audio device when it connects, and shows the configuration currently in use. No root needed.
 
+## Download
+
+Get the APK from the [latest release](https://github.com/TobiasSamsonsen/codec-switcher/releases/latest) and
+open it on the phone. Android asks you to allow installs from your browser or file manager the first time.
+
+Tested on a Pixel 11 Pro (Android 17) with WH-1000XM4 headphones. Other phones may differ, see [Limits](#limits).
+
 ## Use
 
 1. Install and allow Bluetooth access.
@@ -31,8 +38,10 @@ Needs JDK 17+ and the Android SDK (platform 37.2).
     ./gradlew :app:assembleRelease :app:testDebugUnitTest :app:lintDebug
     adb install -r app/build/outputs/apk/release/app-release.apk
 
-The release build is shrunk and optimized. It is signed with this computer's debug key
-(`~/.android/debug.keystore`), so keep that file: updates must use the same key.
+The release build is shrunk and optimized. It is signed with your debug key unless
+`codecSwitcher.storeFile` and `codecSwitcher.password` are set in `~/.gradle/gradle.properties`.
+Android only installs an update signed with the same key, so uninstall the downloaded version before
+installing your own build.
 
 ## Limits
 

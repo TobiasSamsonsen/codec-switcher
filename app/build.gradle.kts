@@ -17,13 +17,23 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    // Set in ~/.gradle/gradle.properties, never in the repository. Without it, the debug key is used.
+    val releaseStore = providers.gradleProperty("codecSwitcher.storeFile").orNull
+    if (releaseStore != null) {
+        signingConfigs.create("release") {
+            val secret = providers.gradleProperty("codecSwitcher.password").get()
+            storeFile = file(releaseStore)
+            storePassword = secret
+            keyAlias = "codec-switcher"
+            keyPassword = secret
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Personal sideloading only: lets release and debug builds replace each other.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
         }
     }
     buildFeatures { compose = true }
