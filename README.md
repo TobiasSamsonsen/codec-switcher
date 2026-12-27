@@ -58,3 +58,7 @@ The release build is shrunk and optimized. It is signed with this computer's deb
 - `DropRecorder.kt`, `History.kt`: background recording and daily totals (totals are unit tested)
 - `MonitorService.kt`: background service, notification, connection receiver
 - `ui/`: Material 3 Compose screens
+
+## License
+
+[MIT](LICENSE)
