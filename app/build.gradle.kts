@@ -14,8 +14,8 @@ android {
         // where a companion-device link authorises codec changes.
         minSdk = 33
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=none" } }
     }
     // Set in ~/.gradle/gradle.properties, never in the repository. Without it, the debug key is used.
