@@ -19,7 +19,15 @@ Tested on a Pixel 11 Pro (Android 17) with WH-1000XM4 headphones. Other phones m
 ## Connection health (optional)
 
 Shows the estimated sent bitrate, dropouts and lost packets. It reads
-Android's Bluetooth diagnostic report, which needs a one-time grant from a computer:
+Android's Bluetooth diagnostic report, which needs a one-time setup on the phone:
+
+1. Connect to Wi-Fi and tap **Set up on this phone** in the app.
+2. In Developer options, turn on **Wireless debugging**, open it, and tap **Pair device with pairing code**.
+3. Type the code into the app's notification, leaving the dialog with the code open.
+
+Then turn Wireless debugging off again. The app uses it for the one command below and keeps no key, so
+you can also forget "CodecSwitcher" under its paired devices. This is the only reason the app has the
+internet permission. To use a computer instead:
 
     adb shell pm grant app.codecswitcher android.permission.DUMP
 
@@ -33,7 +41,7 @@ Undo the grant with `pm revoke`. Uninstalling the app also removes it.
 
 ## Build
 
-Needs JDK 17+ and the Android SDK (platform 37.2).
+Needs JDK 17+ and the Android SDK (platform 37.2, NDK 29.0.14206865, CMake 3.31.6).
 
     ./gradlew :app:assembleRelease :app:testDebugUnitTest :app:lintDebug
     adb install -r app/build/outputs/apk/release/app-release.apk
@@ -65,9 +73,13 @@ installing your own build.
 - `LinkStats.kt`, `LinkMonitor.kt`: connection health (parsing and maths are unit tested)
 - `StabilityTest.kt`, `Advice.kt`: connection test and how it picks a bitrate (unit tested)
 - `DropRecorder.kt`, `History.kt`: background recording and daily totals (totals are unit tested)
+- `AdbSetup.kt`, `SetupService.kt`: on-phone setup and its notification
+- `AdbClient.kt`, `AdbKey.kt`, `cpp/spake2.c`: the parts of adb that setup needs (keys are unit tested)
 - `MonitorService.kt`: background service, notification, connection receiver
 - `ui/`: Material 3 Compose screens
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The app includes [BoringSSL](https://github.com/google/boringssl) (Apache 2.0) for adb's
+pairing key exchange. The on-phone setup was modelled on [Shizuku](https://github.com/RikkaApps/Shizuku)
+(Apache 2.0).

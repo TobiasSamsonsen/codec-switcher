@@ -18,9 +18,11 @@ class CodecApp : Application() {
     lateinit var recorder: DropRecorder
         private set
 
+    val setup = AdbSetup(this)
+
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
-        HiddenApiBypass.addHiddenApiExemptions("Landroid/bluetooth/")
+        HiddenApiBypass.addHiddenApiExemptions("Landroid/bluetooth/", "Lcom/android/org/conscrypt/Conscrypt;")
     }
 
     override fun onCreate() {

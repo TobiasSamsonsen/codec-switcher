@@ -16,6 +16,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        externalNativeBuild { cmake { arguments += "-DANDROID_STL=none" } }
     }
     // Set in ~/.gradle/gradle.properties, never in the repository. Without it, the debug key is used.
     val releaseStore = providers.gradleProperty("codecSwitcher.storeFile").orNull
@@ -36,7 +37,17 @@ android {
             signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
         }
     }
-    buildFeatures { compose = true }
+    ndkVersion = "29.0.14206865"
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
+    buildFeatures {
+        compose = true
+        prefab = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -54,5 +65,6 @@ dependencies {
     implementation(libs.serialization.json)
     implementation(libs.coroutines.android)
     implementation(libs.hidden.api.bypass)
+    implementation(libs.boringssl)
     testImplementation(libs.junit)
 }

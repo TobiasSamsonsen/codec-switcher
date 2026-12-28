@@ -21,6 +21,7 @@ import app.codecswitcher.LinkState
 import app.codecswitcher.MonitorState
 import app.codecswitcher.Profile
 import app.codecswitcher.Settings
+import app.codecswitcher.SetupState
 import app.codecswitcher.TestState
 import app.codecswitcher.canReadLink
 import app.codecswitcher.needsService
@@ -40,6 +41,9 @@ class AppActions(
     val clearHistory: (String) -> Unit,
     val updateHistory: () -> Unit,
     val resetTest: () -> Unit,
+    val setUpOnPhone: () -> Unit,
+    val openAboutPhone: () -> Unit,
+    val cancelSetup: () -> Unit,
     val startService: () -> Unit,
 )
 
@@ -47,6 +51,7 @@ class AppActions(
 fun CodecSwitcherApp(
     stateFlow: StateFlow<MonitorState>,
     linkFlow: Flow<LinkState>,
+    setupFlow: StateFlow<SetupState>,
     testFlow: StateFlow<TestState>,
     historyFlow: Flow<List<HistoryEntry>>,
     settingsFlow: Flow<Settings>,
@@ -107,6 +112,7 @@ fun CodecSwitcherApp(
                 state = state,
                 listState = homeScroll,
                 link = linkFlow,
+                setup = setupFlow,
                 settings = settings,
                 actions = actions,
                 onEdit = { editing = it },

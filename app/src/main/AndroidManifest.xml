@@ -12,7 +12,11 @@
     <uses-permission android:name="android.permission.REQUEST_COMPANION_RUN_IN_BACKGROUND" />
     <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
 
-    <!-- Optional: connection health. Only takes effect if the user grants it over adb. -->
+    <!-- Only for connecting to this phone's own Wireless debugging service, see AdbSetup. Android
+         requires it for any socket. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Optional: connection health. Only takes effect if granted over adb, which AdbSetup can do. -->
     <uses-permission
         android:name="android.permission.DUMP"
         tools:ignore="ProtectedPermissions" />
@@ -39,6 +43,11 @@
 
         <service
             android:name=".MonitorService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <service
+            android:name=".SetupService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 

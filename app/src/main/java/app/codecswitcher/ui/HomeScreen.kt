@@ -49,11 +49,13 @@ import app.codecswitcher.Profile
 import app.codecswitcher.R
 import app.codecswitcher.SampleRate
 import app.codecswitcher.Settings
+import app.codecswitcher.SetupState
 import app.codecswitcher.bitrateLabel
 import app.codecswitcher.channelLabel
 import app.codecswitcher.planFor
 import app.codecswitcher.satisfies
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,6 +63,7 @@ fun HomeScreen(
     state: MonitorState,
     listState: LazyListState,
     link: Flow<LinkState>,
+    setup: StateFlow<SetupState>,
     settings: Settings,
     actions: AppActions,
     onEdit: (String) -> Unit,
@@ -112,6 +115,8 @@ fun HomeScreen(
                 item(key = "link") { 
                     LinkCard(
                         link,
+                        setup,
+                        actions,
                         onTest = if (canTest) ({ onTest(active.address) }) else null,
                         onHistory = { onHistory(active.address) },
                     )
